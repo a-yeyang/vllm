@@ -1,0 +1,144 @@
+{
+  "qwen": {
+    "repo": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "revision": "66285546d2b821cf421d4f5eb2576359d3770cd3",
+    "files": {
+      "chat_template.json": {
+        "local_sha256": "ad60d90252ed0b0705ba14e2d0ad0fec0beac1ea955642b54059b36052d8bc96",
+        "upstream_sha256": "ad60d90252ed0b0705ba14e2d0ad0fec0beac1ea955642b54059b36052d8bc96",
+        "match": true
+      },
+      "config.json": {
+        "local_sha256": "7ed3eed5be6924cc800e8a5e53fc405c1aab1aaf36bad65c33403b36c56827f5",
+        "upstream_sha256": "7ed3eed5be6924cc800e8a5e53fc405c1aab1aaf36bad65c33403b36c56827f5",
+        "match": true
+      },
+      "generation_config.json": {
+        "local_sha256": "533f191cc257b7de37a4fccd0a7a1706d75e1aa660f93efaa54e5a2a9f9aace9",
+        "upstream_sha256": "533f191cc257b7de37a4fccd0a7a1706d75e1aa660f93efaa54e5a2a9f9aace9",
+        "match": true
+      },
+      "merges.txt": {
+        "local_sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+        "upstream_sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+        "match": true
+      },
+      "model-00001-of-00002.safetensors": {
+        "local_sha256": "41a8895c164b4d32bae6b302f4603fcbc1797f32dafa45c7e9bcda23c6755df8",
+        "upstream_sha256": "41a8895c164b4d32bae6b302f4603fcbc1797f32dafa45c7e9bcda23c6755df8",
+        "match": true
+      },
+      "model-00002-of-00002.safetensors": {
+        "local_sha256": "365531ff8752420e89dee707b79d021fb2d6e25abafe486f080555a4fe6972e4",
+        "upstream_sha256": "365531ff8752420e89dee707b79d021fb2d6e25abafe486f080555a4fe6972e4",
+        "match": true
+      },
+      "model.safetensors.index.json": {
+        "local_sha256": "c7dd78a4c6bea60b51332f1baf37b8f8124ecab2c35395a29a29825bf2619768",
+        "upstream_sha256": "c7dd78a4c6bea60b51332f1baf37b8f8124ecab2c35395a29a29825bf2619768",
+        "match": true
+      },
+      "preprocessor_config.json": {
+        "local_sha256": "f2058c716eef96ccaed1cc1e2d0c08306b62586d535b28d9d08e691b2fab7ca0",
+        "upstream_sha256": "f2058c716eef96ccaed1cc1e2d0c08306b62586d535b28d9d08e691b2fab7ca0",
+        "match": true
+      },
+      "tokenizer.json": {
+        "local_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+        "upstream_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+        "match": true
+      },
+      "tokenizer_config.json": {
+        "local_sha256": "4abd3520120e266da84c0864fee064d1fb10806f02225911a47253dd38dc5f56",
+        "upstream_sha256": "4abd3520120e266da84c0864fee064d1fb10806f02225911a47253dd38dc5f56",
+        "match": true
+      },
+      "vocab.json": {
+        "local_sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+        "upstream_sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+        "match": true
+      }
+    }
+  },
+  "internvl": {
+    "repo": "OpenGVLab/InternVL3-2B",
+    "revision": "899155015275a9b7338c7f4677e19c784e0e5a21",
+    "files": {
+      "added_tokens.json": {
+        "local_sha256": "e66b6bc948dec3421f01a8986f31632cf8d556aaa89f7b39c183b3dd4b5b2c83",
+        "upstream_sha256": "e66b6bc948dec3421f01a8986f31632cf8d556aaa89f7b39c183b3dd4b5b2c83",
+        "match": true
+      },
+      "config.json": {
+        "local_sha256": "ae35ff835e7cff1c77ff04d94e9d77d4e3ee81f4d608ee3b7c91d231a5e3d67d",
+        "upstream_sha256": "ae35ff835e7cff1c77ff04d94e9d77d4e3ee81f4d608ee3b7c91d231a5e3d67d",
+        "match": true
+      },
+      "configuration_intern_vit.py": {
+        "local_sha256": "22dd687a5f142985407675fc6b1dc688c2ded93e54192543ecf28ef495a6efa8",
+        "upstream_sha256": "22dd687a5f142985407675fc6b1dc688c2ded93e54192543ecf28ef495a6efa8",
+        "match": true
+      },
+      "configuration_internvl_chat.py": {
+        "local_sha256": "6524e6deae6c318543d1022a599f011120f5a970eaa25f1118e7f5d0e346710c",
+        "upstream_sha256": "6524e6deae6c318543d1022a599f011120f5a970eaa25f1118e7f5d0e346710c",
+        "match": true
+      },
+      "conversation.py": {
+        "local_sha256": "b1b9f280e9cb9211e519e2b8071002b57cc742aadb2f49b05fa674ee3c7d83ee",
+        "upstream_sha256": "b1b9f280e9cb9211e519e2b8071002b57cc742aadb2f49b05fa674ee3c7d83ee",
+        "match": true
+      },
+      "generation_config.json": {
+        "local_sha256": "6491445090a6da66e04609497396c9d18942e1f0962664d481e8e03e8ae8479b",
+        "upstream_sha256": "6491445090a6da66e04609497396c9d18942e1f0962664d481e8e03e8ae8479b",
+        "match": true
+      },
+      "merges.txt": {
+        "local_sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+        "upstream_sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+        "match": true
+      },
+      "model.safetensors": {
+        "local_sha256": "18b4cdbc8eab790f447feac717f4d0cecbb85caf8df198b3b2401c22506858e7",
+        "upstream_sha256": "18b4cdbc8eab790f447feac717f4d0cecbb85caf8df198b3b2401c22506858e7",
+        "match": true
+      },
+      "modeling_intern_vit.py": {
+        "local_sha256": "d3e0f68f29e86be1f3e6e101dc45303ec24e5115e0034de101665972576eb348",
+        "upstream_sha256": "d3e0f68f29e86be1f3e6e101dc45303ec24e5115e0034de101665972576eb348",
+        "match": true
+      },
+      "modeling_internvl_chat.py": {
+        "local_sha256": "76fe595f04acd077d168f038a15c697d1c66093a0c000bffb0568dfa90095ba8",
+        "upstream_sha256": "76fe595f04acd077d168f038a15c697d1c66093a0c000bffb0568dfa90095ba8",
+        "match": true
+      },
+      "preprocessor_config.json": {
+        "local_sha256": "0658115064c561026539aeeead9ed3b1a8e0cc90967df8c142849199f955d2b4",
+        "upstream_sha256": "0658115064c561026539aeeead9ed3b1a8e0cc90967df8c142849199f955d2b4",
+        "match": true
+      },
+      "special_tokens_map.json": {
+        "local_sha256": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd",
+        "upstream_sha256": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd",
+        "match": true
+      },
+      "tokenizer.json": {
+        "local_sha256": "ff61d7c33ad80987e37bcbeeeae7457c8e77d14a43a954fcde7be656fc26d6a9",
+        "upstream_sha256": "ff61d7c33ad80987e37bcbeeeae7457c8e77d14a43a954fcde7be656fc26d6a9",
+        "match": true
+      },
+      "tokenizer_config.json": {
+        "local_sha256": "705d8fbba57dae6bff1e6a1d695ba116fbf27761a4e8373bb68f5d4f0d88f19d",
+        "upstream_sha256": "705d8fbba57dae6bff1e6a1d695ba116fbf27761a4e8373bb68f5d4f0d88f19d",
+        "match": true
+      },
+      "vocab.json": {
+        "local_sha256": "87a257b04b17642a0688c98cd1df89c398bda4fee532d6f88b38a659ecb4ac8d",
+        "upstream_sha256": "87a257b04b17642a0688c98cd1df89c398bda4fee532d6f88b38a659ecb4ac8d",
+        "match": true
+      }
+    }
+  }
+}

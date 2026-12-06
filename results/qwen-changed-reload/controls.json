@@ -1,0 +1,58 @@
+{
+  "original": [
+    [
+      {
+        "shape": [
+          1073,
+          2048
+        ],
+        "sha256": "22041a781a6a202ad370b29f056fd96825f5ebdd96025a4ed34a18e63dbfd891"
+      }
+    ]
+  ],
+  "other_text": [
+    [
+      {
+        "shape": [
+          1073,
+          2048
+        ],
+        "sha256": "22041a781a6a202ad370b29f056fd96825f5ebdd96025a4ed34a18e63dbfd891"
+      }
+    ]
+  ],
+  "reloaded": [
+    [
+      {
+        "shape": [
+          1073,
+          2048
+        ],
+        "sha256": "6bdf92576e7d7f0904d6354c56828ac25d0004f8304409748e396cc32e514158"
+      }
+    ]
+  ],
+  "repeat_reloaded": [],
+  "reference_vision": [
+    [
+      {
+        "shape": [
+          1073,
+          2048
+        ],
+        "sha256": "6bdf92576e7d7f0904d6354c56828ac25d0004f8304409748e396cc32e514158"
+      }
+    ]
+  ],
+  "connector": [
+    [
+      {
+        "shape": [
+          1073,
+          2048
+        ],
+        "sha256": "d4ebaaec5092c3c1eb443b5e14770c2a7082b12ce183ac2a56c4f9816f05e3e1"
+      }
+    ]
+  ]
+}

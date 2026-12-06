@@ -1,0 +1,338 @@
+diff --git a/docs/features/lora.md b/docs/features/lora.md
+index d7ba847..9197e34 100644
+--- a/docs/features/lora.md
++++ b/docs/features/lora.md
+@@ -416,6 +416,17 @@ The new format of `--lora-modules` is mainly to support the display of parent mo
+ 
+ Currently, vLLM experimentally supports LoRA for the Tower and Connector components of multi-modal models. To enable this feature, you need to implement the corresponding token helper functions for the tower and connector. For more details on the rationale behind this approach, please refer to [PR 26674](https://github.com/vllm-project/vllm/pull/26674). We welcome contributions to extend LoRA support to additional models' tower and connector. Please refer to [Issue 31479](https://github.com/vllm-project/vllm/issues/31479) to check the current model support status.
+ 
++With `--enable-tower-connector-lora`, the OpenAI-compatible server can reuse
++local encoder outputs across static `--lora-modules` that only modify the
++language model. For example, two such adapters can query the same document
++page with different prompts and encode the page once. The workers check the
++loaded weights against the model's registered LoRA layers during startup.
++
++Sharing requires a single data-parallel replica, a local encoder cache, and
++runtime LoRA updating disabled. Vision, connector, and unrecognized weights
++keep adapter-specific cache entries. An in-place reload gets a fresh local
++encoder cache key. Decoder prefix caching still uses the adapter identity.
++
+ ## Default LoRA Models For Multimodal Models
+ 
+ Some models, e.g., [Granite Speech](https://huggingface.co/ibm-granite/granite-speech-3.3-8b) and [Phi-4-multimodal-instruct](https://huggingface.co/microsoft/Phi-4-multimodal-instruct) multimodal, contain LoRA adapter(s) that are expected to always be applied when a given modality is present. This can be a bit tedious to manage with the above approaches, as it requires the user to send the `LoRARequest` (offline) or to filter requests between the base model and LoRA model (server) depending on the content of the request's multimodal data.
+diff --git a/tests/lora/test_qwenvl.py b/tests/lora/test_qwenvl.py
+index 182d2d2..bdab15c 100644
+--- a/tests/lora/test_qwenvl.py
++++ b/tests/lora/test_qwenvl.py
+@@ -1,16 +1,24 @@
+ # SPDX-License-Identifier: Apache-2.0
+ # SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+ from dataclasses import dataclass
++from typing import TYPE_CHECKING
+ 
+ import pytest
++import requests
++from PIL import Image
+ 
+ import vllm
+ from tests.conftest import VllmRunner
++from tests.utils import RemoteOpenAIServer
+ from vllm.assets.image import ImageAsset
+ from vllm.lora.request import LoRARequest
++from vllm.multimodal.utils import encode_image_url
+ from vllm.platforms import current_platform
+ from vllm.sampling_params import BeamSearchParams
+ 
++if TYPE_CHECKING:
++    from vllm.v1.worker.gpu.model_runner import GPUModelRunner
++
+ 
+ @dataclass(slots=True)
+ class TestConfig:
+@@ -279,6 +287,81 @@ def test_qwen3vl_vision_lora(
+             )
+ 
+ 
++class _EncoderCacheInspection:
++    model_runner: "GPUModelRunner"
++
++    def encoder_cache_keys(self) -> list[str]:
++        cache = self.model_runner.encoder_cache
++        assert cache is not None
++        return list(cache.encoder_outputs)
++
++
++def test_static_language_loras_reuse_vision_encoder(
++    qwen25vl_lora_files, qwen25vl_vision_lora_files
++):
++    args = [
++        "--enforce-eager",
++        "--enable-lora",
++        "--enable-tower-connector-lora",
++        "--worker-extension-cls",
++        "tests.lora.test_qwenvl._EncoderCacheInspection",
++        "--enable-prefix-caching",
++        "--max-loras",
++        "3",
++        "--max-lora-rank",
++        "8",
++        "--max-num-seqs",
++        "2",
++        "--max-model-len",
++        "4096",
++        "--mm-processor-cache-gb",
++        "0",
++        "--limit-mm-per-prompt",
++        '{"image": 1, "video": 0}',
++        "--lora-modules",
++        f"first={qwen25vl_lora_files}",
++        f"second={qwen25vl_lora_files}",
++        f"vision={qwen25vl_vision_lora_files}",
++    ]
++    image_url = encode_image_url(Image.new("RGB", (224, 224), color="white"))
++    with RemoteOpenAIServer(
++        QWEN25VL_MODEL_PATH,
++        args,
++        env_dict={"VLLM_SERVER_DEV_MODE": "1", "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "0"},
++    ) as server:
++        client = server.get_client()
++        completions = {}
++        keys = {}
++        for adapter in ("first", "second", "vision"):
++            completion = client.chat.completions.create(
++                model=adapter,
++                messages=[
++                    {
++                        "role": "user",
++                        "content": [
++                            {"type": "image_url", "image_url": {"url": image_url}},
++                            {"type": "text", "text": "Describe the image."},
++                        ],
++                    }
++                ],
++                temperature=0,
++                max_tokens=1,
++                extra_body={"cache_salt": f"request-{adapter}"},
++            )
++            completions[adapter] = completion.choices[0].message.content
++            response = requests.post(
++                server.url_for("collective_rpc"),
++                json={"method": "encoder_cache_keys"},
++                timeout=30,
++            )
++            response.raise_for_status()
++            keys[adapter] = set(response.json()["results"][0])
++        assert len(keys["first"]) == 1
++        assert keys["second"] == keys["first"]
++        assert keys["second"] < keys["vision"]
++        assert completions["second"] == completions["first"]
++
++
+ def test_qwen2vl_multiple_lora_types(
+     qwen2vl_language_lora_files,
+     qwen2vl_vision_tower_connector_lora_files,
+diff --git a/vllm/entrypoints/openai/models/serving.py b/vllm/entrypoints/openai/models/serving.py
+index e4ac44e..1199402 100644
+--- a/vllm/entrypoints/openai/models/serving.py
++++ b/vllm/entrypoints/openai/models/serving.py
+@@ -5,6 +5,7 @@ from asyncio import Lock
+ from collections import defaultdict
+ from http import HTTPStatus
+ 
++import vllm.envs as envs
+ from vllm.config import ModelConfig
+ from vllm.engine.protocol import EngineClient
+ from vllm.entrypoints.openai.models.protocol import BaseModelPath, LoRAModulePath
+@@ -23,6 +24,7 @@ from vllm.exceptions import LoRAAdapterNotFoundError
+ from vllm.logger import init_logger
+ from vllm.lora.request import LoRARequest
+ from vllm.lora.resolver import LoRAResolver, LoRAResolverRegistry
++from vllm.utils import random_uuid
+ from vllm.utils.counter import AtomicCounter
+ 
+ logger = init_logger(__name__)
+@@ -124,7 +126,7 @@ class OpenAIServingModels:
+     async def init_static_loras(self):
+         """Loads all static LoRA modules.
+         Raises if any fail to load"""
+-        if self.static_lora_modules is None:
++        if not self.static_lora_modules:
+             return
+         for lora in self.static_lora_modules:
+             load_request = LoadLoRAAdapterRequest(
+@@ -138,6 +140,24 @@ class OpenAIServingModels:
+             if isinstance(load_result, ErrorResponse):
+                 raise ValueError(load_result.error.message)
+ 
++        config = self.engine_client.vllm_config
++        if (
++            config.lora_config
++            and config.lora_config.enable_tower_connector_lora
++            and self.model_config.is_multimodal_model
++            and not envs.VLLM_ALLOW_RUNTIME_LORA_UPDATING
++            and config.ec_transfer_config is None
++            and config.parallel_config.data_parallel_size == 1
++        ):
++            worker_ids = await self.engine_client.collective_rpc(
++                "list_language_only_loras"
++            )
++            self.input_processor.static_language_loras = {
++                req.lora_int_id: req
++                for req in self.lora_requests.values()
++                if worker_ids and all(req.lora_int_id in ids for ids in worker_ids)
++            }
++
+     def is_base_model(self, model_name: str) -> bool:
+         return self.registry.is_base_model(model_name)
+ 
+@@ -191,6 +211,14 @@ class OpenAIServingModels:
+             if base_model_name is not None and self.is_base_model(base_model_name):
+                 lora_request.base_model_name = base_model_name
+ 
++            if (
++                request.load_inplace
++                and self.input_processor.lora_config
++                and self.input_processor.lora_config.enable_tower_connector_lora
++                and self.engine_client.vllm_config.ec_transfer_config is None
++            ):
++                lora_request.encoder_cache_version = random_uuid()
++
+             # Validate that the adapter can be loaded into the engine
+             # This will also preload it for incoming requests
+             try:
+diff --git a/vllm/lora/model_manager.py b/vllm/lora/model_manager.py
+index 28613d1..ecbe042 100644
+--- a/vllm/lora/model_manager.py
++++ b/vllm/lora/model_manager.py
+@@ -1491,6 +1491,26 @@ class LoRAModelManager:
+     def list_adapters(self) -> dict[int, LoRAModel]:
+         return dict(self._registered_adapters.cache)
+ 
++    def list_language_only_adapters(self) -> list[int]:
++        """Return resident adapters whose packed weights all bind to LM layers."""
++        if not self.supports_mm or not self.supports_tower_connector_lora:
++            return []
++        lm_prefix = self.mm_mapping.language_model[0]
++        lm_wrapper = self.punica_wrapper_mapping[lm_prefix]
++        lm_modules = {
++            name
++            for name, layer in self.modules.items()
++            if name.startswith(lm_prefix.rstrip(".") + ".")
++            and layer.punica_wrapper is lm_wrapper
++        }
++        return [
++            adapter.id
++            for adapter in self.list_adapters().values()
++            if adapter.loras
++            and not adapter.modules_to_save
++            and adapter.loras.keys() <= lm_modules
++        ]
++
+     def get_adapter(self, adapter_id: int) -> LoRAModel | None:
+         return self._registered_adapters.get(adapter_id)
+ 
+diff --git a/vllm/lora/request.py b/vllm/lora/request.py
+index 99b3258..625c3f6 100644
+--- a/vllm/lora/request.py
++++ b/vllm/lora/request.py
+@@ -11,6 +11,7 @@ class LoRARequest(
+     msgspec.Struct,
+     omit_defaults=True,  # type: ignore[call-arg]
+     array_like=True,
++    dict=True,
+ ):  # type: ignore[call-arg]
+     """Request for a LoRA adapter.
+ 
+@@ -37,6 +38,9 @@ class LoRARequest(
+     on-disk format is inferred from the base model."""
+ 
+     def __post_init__(self):
++        # Frontend-local. The wire request carries the resolved MM identifier.
++        self.encoder_cache_version: str | None = None
++
+         if self.lora_int_id < 1:
+             raise ValueError(f"id must be > 0, got {self.lora_int_id}")
+ 
+diff --git a/vllm/lora/worker_manager.py b/vllm/lora/worker_manager.py
+index f5c8511..14604fc 100644
+--- a/vllm/lora/worker_manager.py
++++ b/vllm/lora/worker_manager.py
+@@ -270,6 +270,9 @@ class WorkerLoRAManager:
+     def remove_all_adapters(self):
+         self._adapter_manager.remove_all_adapters()
+ 
++    def list_language_only_loras(self) -> list[int]:
++        return self._adapter_manager.list_language_only_adapters()
++
+     def list_adapters(self) -> set[int]:
+         return set(self._adapter_manager.list_adapters())
+ 
+diff --git a/vllm/v1/engine/input_processor.py b/vllm/v1/engine/input_processor.py
+index 6304fd0..91fb551 100644
+--- a/vllm/v1/engine/input_processor.py
++++ b/vllm/v1/engine/input_processor.py
+@@ -64,6 +64,7 @@ class InputProcessor:
+         self.model_config = model_config = vllm_config.model_config
+         self.cache_config = vllm_config.cache_config
+         self.lora_config = vllm_config.lora_config
++        self.static_language_loras: dict[int, LoRARequest] = {}
+         self.scheduler_config = vllm_config.scheduler_config
+         self.speculative_config = vllm_config.speculative_config
+         self.structured_outputs_config = vllm_config.structured_outputs_config
+@@ -316,21 +317,23 @@ class InputProcessor:
+         mm_hash: str,
+         lora_request: LoRARequest | None,
+     ) -> str:
+-        """When enable_tower_connector_lora is True, multi-modal embeddings
+-        vary depending on the LoRA request. Therefore, the mm_hash must be
+-        generated based on the adapter name and path to prevent incorrect
+-        cache hits when the same name is loaded from a different path.
+-        Paths must identify immutable adapter versions for persistent cache reuse.
++        """Use the base encoder key for a verified static language-only adapter.
++
++        Other tower-enabled requests are isolated by adapter name and path.
++        Paths must identify immutable weights for persistent cache reuse.
+         """
+         if (
+             lora_request is None
+             or self.lora_config is None
+             or not self.lora_config.enable_tower_connector_lora
++            or self.static_language_loras.get(lora_request.lora_int_id) is lora_request
+         ):
+             return mm_hash
+         adapter_hash = hash_factors(
+             {"lora_name": lora_request.lora_name, "lora_path": lora_request.lora_path}
+         )
++        if lora_request.encoder_cache_version is not None:
++            adapter_hash = f"{adapter_hash}:{lora_request.encoder_cache_version}"
+         return f"{adapter_hash}:{mm_hash}"
+ 
+     def inject_into_mm_cache(
+diff --git a/vllm/v1/worker/gpu_worker.py b/vllm/v1/worker/gpu_worker.py
+index 4cd622a..79b61ab 100644
+--- a/vllm/v1/worker/gpu_worker.py
++++ b/vllm/v1/worker/gpu_worker.py
+@@ -1644,6 +1644,9 @@ class Worker(WorkerBase):
+     def remove_lora(self, lora_id: int) -> bool:
+         return self.model_runner.remove_lora(lora_id)
+ 
++    def list_language_only_loras(self) -> list[int]:
++        return self.model_runner.lora_manager.list_language_only_loras()
++
+     def list_loras(self) -> set[int]:
+         return self.model_runner.list_loras()
+ 
+diff --git a/vllm/v1/worker/worker_base.py b/vllm/v1/worker/worker_base.py
+index 1b43418..4d2d0d4 100644
+--- a/vllm/v1/worker/worker_base.py
++++ b/vllm/v1/worker/worker_base.py
+@@ -268,6 +268,9 @@ class WorkerBase:
+     def pin_lora(self, lora_id: int) -> bool:
+         raise NotImplementedError
+ 
++    def list_language_only_loras(self) -> list[int]:
++        return []
++
+     def list_loras(self) -> set[int]:
+         raise NotImplementedError
+ 

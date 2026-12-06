@@ -1,0 +1,47 @@
+{
+  "original": [
+    [
+      {
+        "shape": [
+          1280,
+          1536
+        ],
+        "sha256": "f4414435c52db9797b84f930b5879ff13691a4881ad31e021b2dc6ad2025580f"
+      }
+    ]
+  ],
+  "other_text": [
+    [
+      {
+        "shape": [
+          1280,
+          1536
+        ],
+        "sha256": "f4414435c52db9797b84f930b5879ff13691a4881ad31e021b2dc6ad2025580f"
+      }
+    ]
+  ],
+  "reloaded": [
+    [
+      {
+        "shape": [
+          1280,
+          1536
+        ],
+        "sha256": "5d759863160821eabd9afde5e14446d99c05cf938dca80a21137eadcaaf4d255"
+      }
+    ]
+  ],
+  "repeat_reloaded": [],
+  "reference_vision": [
+    [
+      {
+        "shape": [
+          1280,
+          1536
+        ],
+        "sha256": "5d759863160821eabd9afde5e14446d99c05cf938dca80a21137eadcaaf4d255"
+      }
+    ]
+  ]
+}

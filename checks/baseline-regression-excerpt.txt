@@ -1,0 +1,12 @@
+>           assert keys["second"] == keys["first"]
+E           AssertionError: assert {'6c05441d0f1...06c8913e4684'} == {'6c05441d0f1...06c8913e4684'}
+E             
+E             Extra items in the left set:
+E             'a0e84c58450b64a4c043597162e3d36d8e9d7ee31986765030a557368f0d82c2:content:42deb42d271656c79b3878a1ef09b5cf37b33d5a2ffe11e553eb06c8913e4684'
+E             Use -v to get more diff
+
+tests/lora/test_qwenvl.py:360: AssertionError
+
+=========================== short test summary info ============================
+FAILED tests/lora/test_qwenvl.py::test_static_language_loras_reuse_vision_encoder
+1 failed in 45.27s

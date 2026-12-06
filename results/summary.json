@@ -1,0 +1,212 @@
+{
+  "qwen": {
+    "base": {
+      "c16_runs": [
+        {
+          "req_s": 4.309232300166433,
+          "ttft_ms": 1416.966245499907,
+          "e2e_ms": 3722.945749000246
+        },
+        {
+          "req_s": 4.3685044961760084,
+          "ttft_ms": 1424.4602300002498,
+          "e2e_ms": 3664.4450535000033
+        }
+      ],
+      "serial": {
+        "same": {
+          "ttft_ms": 158.86806599996817,
+          "encoder_forwards": 24
+        },
+        "fresh": {
+          "ttft_ms": 161.80444100018576,
+          "encoder_forwards": 24
+        }
+      },
+      "diagnostics": {
+        "uuid": {
+          "language_embeddings_equal": true,
+          "vision_embedding_changed": true,
+          "repeat_forwards": 1,
+          "fresh_forwards": 1,
+          "vision_forwards": 1,
+          "tokens_equal": true,
+          "logprobs_equal": true
+        },
+        "content": {
+          "language_embeddings_equal": true,
+          "vision_embedding_changed": true,
+          "repeat_forwards": 1,
+          "fresh_forwards": 1,
+          "vision_forwards": 1,
+          "tokens_equal": true,
+          "logprobs_equal": true
+        }
+      },
+      "c16_mean": {
+        "req_s": 4.33886839817122,
+        "ttft_ms": 1420.7132377500784,
+        "e2e_ms": 3693.6954012501246
+      }
+    },
+    "changed": {
+      "c16_runs": [
+        {
+          "req_s": 5.143106983009113,
+          "ttft_ms": 650.0045555001179,
+          "e2e_ms": 3123.442685999862
+        },
+        {
+          "req_s": 5.168240506977778,
+          "ttft_ms": 650.5673170001955,
+          "e2e_ms": 3082.99575749993
+        }
+      ],
+      "serial": {
+        "same": {
+          "ttft_ms": 105.81696500025828,
+          "encoder_forwards": 0
+        },
+        "fresh": {
+          "ttft_ms": 169.1883260002669,
+          "encoder_forwards": 24
+        }
+      },
+      "diagnostics": {
+        "uuid": {
+          "language_embeddings_equal": true,
+          "vision_embedding_changed": true,
+          "repeat_forwards": 0,
+          "fresh_forwards": 1,
+          "vision_forwards": 1,
+          "tokens_equal": true,
+          "logprobs_equal": true
+        },
+        "content": {
+          "language_embeddings_equal": true,
+          "vision_embedding_changed": true,
+          "repeat_forwards": 0,
+          "fresh_forwards": 1,
+          "vision_forwards": 1,
+          "tokens_equal": true,
+          "logprobs_equal": true
+        }
+      },
+      "c16_mean": {
+        "req_s": 5.155673744993445,
+        "ttft_ms": 650.2859362501567,
+        "e2e_ms": 3103.219221749896
+      }
+    },
+    "change_pct": {
+      "req_s": 18.82530816483159,
+      "ttft_ms": -54.2282060185498,
+      "e2e_ms": -15.986055030427881
+    }
+  },
+  "internvl": {
+    "base": {
+      "c16_runs": [
+        {
+          "req_s": 6.546556935873798,
+          "ttft_ms": 714.0171320002082,
+          "e2e_ms": 2463.2905894998203
+        },
+        {
+          "req_s": 6.572424465273369,
+          "ttft_ms": 697.8094044998215,
+          "e2e_ms": 2454.1028769999684
+        }
+      ],
+      "serial": {
+        "same": {
+          "ttft_ms": 137.63425849992927,
+          "encoder_forwards": 24
+        },
+        "fresh": {
+          "ttft_ms": 137.20899200006897,
+          "encoder_forwards": 24
+        }
+      },
+      "diagnostics": {
+        "uuid": {
+          "language_embeddings_equal": true,
+          "vision_embedding_changed": true,
+          "repeat_forwards": 1,
+          "fresh_forwards": 1,
+          "vision_forwards": 1,
+          "tokens_equal": true,
+          "logprobs_equal": true
+        },
+        "content": {
+          "language_embeddings_equal": true,
+          "vision_embedding_changed": true,
+          "repeat_forwards": 1,
+          "fresh_forwards": 1,
+          "vision_forwards": 1,
+          "tokens_equal": true,
+          "logprobs_equal": true
+        }
+      },
+      "c16_mean": {
+        "req_s": 6.559490700573583,
+        "ttft_ms": 705.9132682500149,
+        "e2e_ms": 2458.6967332498944
+      }
+    },
+    "changed": {
+      "c16_runs": [
+        {
+          "req_s": 7.690989087943376,
+          "ttft_ms": 351.1482540000088,
+          "e2e_ms": 2051.87765200003
+        },
+        {
+          "req_s": 7.782838521865651,
+          "ttft_ms": 355.3351529997144,
+          "e2e_ms": 2038.5188524999194
+        }
+      ],
+      "serial": {
+        "same": {
+          "ttft_ms": 99.50988899981894,
+          "encoder_forwards": 0
+        },
+        "fresh": {
+          "ttft_ms": 140.97809800000505,
+          "encoder_forwards": 24
+        }
+      },
+      "diagnostics": {
+        "uuid": {
+          "language_embeddings_equal": true,
+          "vision_embedding_changed": true,
+          "repeat_forwards": 0,
+          "fresh_forwards": 1,
+          "vision_forwards": 1,
+          "tokens_equal": true,
+          "logprobs_equal": true
+        },
+        "content": {
+          "language_embeddings_equal": true,
+          "vision_embedding_changed": true,
+          "repeat_forwards": 0,
+          "fresh_forwards": 1,
+          "vision_forwards": 1,
+          "tokens_equal": true,
+          "logprobs_equal": true
+        }
+      },
+      "c16_mean": {
+        "req_s": 7.736913804904514,
+        "ttft_ms": 353.2417034998616,
+        "e2e_ms": 2045.1982522499748
+      }
+    },
+    "change_pct": {
+      "req_s": 17.949916511475084,
+      "ttft_ms": -49.959616940539895,
+      "e2e_ms": -16.81779112519335
+    }
+  }
+}
